@@ -22,8 +22,38 @@ def ffmpeg():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def corre(args, **kw):
-    return subprocess.run([ffmpeg(), '-hide_banner', '-y'] + args, capture_output=True, **kw)
+VIVOS, cerrando = set(), False
+
+
+class Proceso(subprocess.Popen):
+    """Un FFmpeg en marcha; queda anotado para poder detenerlo al cerrar el editor."""
+    def __init__(self, *a, **kw):
+        if cerrando:
+            raise InterruptedError('El editor se está cerrando')
+        for p in [p for p in list(VIVOS) if p.returncode is not None]:
+            VIVOS.discard(p)
+        super().__init__(*a, **kw)
+        VIVOS.add(self)
+        if cerrando:
+            self.kill()
+
+
+def detiene():
+    global cerrando
+    cerrando = True
+    for p in list(VIVOS):
+        try:
+            p.kill()
+            p.wait(2)
+        except Exception:
+            pass
+
+
+def corre(args, input=None):
+    a = [ffmpeg(), '-hide_banner', '-y'] + args
+    with Proceso(a, stdin=subprocess.PIPE if input is not None else None, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
+        o, e = p.communicate(input)
+    return subprocess.CompletedProcess(a, p.returncode, o, e)
 
 
 def normaliza(s):

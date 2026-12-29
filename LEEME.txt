@@ -87,3 +87,9 @@ El cuadrito de la esquina acerca o aleja cada cuadro. "De orilla a orilla" recor
 ACTUALIZACIONES
 iniciar.bat revisa GitHub y se actualiza solo. No toca tus proyectos.
 publicar.bat sube los cambios de esta PC para que las demas los reciban.
+
+ACCESO DIRECTO
+acceso_directo.bat pone el icono en el escritorio. Si mueves la carpeta, vuelve a ejecutarlo.
+
+CERRAR
+El boton "Cerrar editor" (arriba a la derecha) detiene todo y libera la tarjeta de video.

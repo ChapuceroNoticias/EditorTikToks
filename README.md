@@ -7,6 +7,7 @@ Arma TikToks 9:16 a partir de un video base, imágenes, videos y un guion con ma
 2. Abre `revisar.bat`: busca lo que esa PC ya tiene.
 3. Si lo pide, abre `instalar.bat` (necesita Python 3.12 de python.org).
 4. Abre `iniciar.bat`.
+5. Opcional: `acceso_directo.bat` crea el icono en el escritorio.
 
 ## Actualizaciones
 `iniciar.bat` revisa si hay versión nueva y la instala sola. No toca los proyectos ni los ajustes de cada PC.

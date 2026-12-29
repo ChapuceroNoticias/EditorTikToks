@@ -2,7 +2,7 @@
 import threading
 import cv2, numpy as np
 import onnxruntime as ort
-from .util import ruta, corre, ffmpeg
+from .util import ruta, corre, Proceso, ffmpeg
 import subprocess
 
 ort.set_default_logger_severity(3)
@@ -109,7 +109,7 @@ def sigue_presentador(video, info, avance=lambda p: None, fps=6):
     """Centro y ancho del rostro del presentador, suavizados. Devuelve lista [cx,cy,w] a `fps`."""
     w = 640
     h = int(round(info['h'] * w / info['w'] / 2)) * 2
-    p = subprocess.Popen([ffmpeg(), '-v', 'error', '-i', video, '-vf', f'fps={fps},scale={w}:{h}',
+    p = Proceso([ffmpeg(), '-v', 'error', '-i', video, '-vf', f'fps={fps},scale={w}:{h}',
                           '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     d = detector(w, h, .6)
     e, L, ult, total = info['w'] / w, [], None, max(1, info['dur'] * fps)

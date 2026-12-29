@@ -22,7 +22,7 @@ h2{font-size:15px;margin:0 0 8px}label.c{display:block;color:var(--g);margin:14p
 .ay{color:var(--g);font-size:13px;margin:4px 0 0}
 #mat{grid-template-columns:minmax(300px,380px) 1fr;overflow:hidden}
 #mat>section{padding:18px;overflow:auto}#mat>section+section{border-left:1px solid var(--l);display:flex;flex-direction:column}
-.zona{border:1px dashed var(--l);border-radius:8px;padding:16px;text-align:center;color:var(--g);cursor:pointer;display:block}
+.zona{position:relative;border:1px dashed var(--l);border-radius:8px;padding:16px;text-align:center;color:var(--g);cursor:pointer;display:block}
 .zona:hover,.zona.so{border-color:var(--a);color:var(--t)}.zona input{position:absolute;opacity:0;width:1px;height:1px}
 #base{width:100%;border-radius:6px;background:#000;margin-top:10px}
 #med{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:12px}
@@ -41,7 +41,7 @@ h2{font-size:15px;margin:0 0 8px}label.c{display:block;color:var(--g);margin:14p
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 26px}.cols>div{min-width:0}
 @container(min-width:700px){.cols{grid-template-columns:240px minmax(0,1fr)}.cols .cg{grid-column:1/-1;order:3}}
 @container(min-width:1080px){.cols{flex:1;min-height:0;grid-template:minmax(0,1fr)/minmax(290px,1fr) var(--ce,250px) minmax(480px,2.1fr)}.cols .cg{grid-column:auto;order:0;display:flex;flex-direction:column}.cols>div{overflow:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}}
-.gt{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gt h3{margin:0!important;flex:1}.gt label{cursor:pointer;border:1px solid var(--l);background:var(--p2);border-radius:6px;padding:3px 10px;font-size:13px}.gt label:hover{border-color:var(--g)}.gt input{position:absolute;opacity:0;width:1px}.gt label:focus-within{outline:2px solid var(--a)}
+.gt{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gt h3{margin:0!important;flex:1}.gt label{position:relative;cursor:pointer;border:1px solid var(--l);background:var(--p2);border-radius:6px;padding:3px 10px;font-size:13px}.gt label:hover{border-color:var(--g)}.gt input{position:absolute;opacity:0;width:1px}.gt label:focus-within{outline:2px solid var(--a)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;grid-auto-rows:max-content;align-content:start;overflow:auto;flex:1;min-height:0;padding:2px;scrollbar-width:thin;scrollbar-color:#555 transparent}
 .gal .gm>button:first-child,.gal>button{padding:0;overflow:hidden;border-width:2px;text-align:left;min-width:0}.gal .gm>button.on{border-color:var(--a);background:var(--p2);color:var(--t)}.gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.gal span{display:block;font-size:11px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g)}.gal .on span{color:var(--t)}
 .aco{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px;max-width:680px}.aco button{padding:6px 3px 4px;font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:5px}.aco svg{width:20px;height:36px;border-radius:3px;background:#0c0c0d}
@@ -81,14 +81,15 @@ dialog video{height:min(70vh,720px);display:block;margin:0 auto 14px;background:
 #pro .b{height:8px;background:var(--f);border-radius:4px;margin:14px 0;overflow:hidden}#pro .b b{display:block;height:100%;background:var(--r);width:0;transition:width .4s}
 #err{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--r);padding:11px 18px;border-radius:8px;z-index:9;max-width:80vw}
 details{margin-top:12px}summary{cursor:pointer;color:var(--g)}code{background:var(--f);padding:1px 5px;border-radius:4px}
+@media(min-width:901px){html,body{overflow:hidden}}
 @media(max-width:900px){body{height:auto}#mat,#rev{display:block}#mar{height:60vh;flex:none}#ins{border:0;height:auto}header{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>EDITOR DE TIKTOKS</h1><small id="ver" style="color:var(--ver,#9a9a9a);font-size:12px"></small>
+<header><h1>EDITOR DE TIKTOKS</h1><small id="vsn" style="color:var(--g);font-size:12px"></small>
 <select id="proy" aria-label="Proyecto"></select><button id="nuevo">Nuevo</button><button id="borrar" class="txt">Borrar</button>
 <span class="esp"></span>
 <nav><button id="n1">Material</button><button id="n2">Revisión</button></nav>
-<button id="exp" class="pri">Exportar final</button></header>
+<button id="exp" class="pri">Exportar final</button><button id="apaga" title="Detiene el editor y todo lo que está usando">Cerrar editor</button></header>
 <div id="avi" hidden></div>
 <main id="mat"><section>
 <h2>Video base</h2>
@@ -403,5 +404,9 @@ $('#exp').onclick=async()=>{ir('rev');if(viva)pausa();try{await cola;await api(U
 $('#cer').onclick=()=>$('#fin').close();$('#fin').onclose=()=>$('#fin video').pause();
 new ResizeObserver(()=>{if(vista=='rev'&&P&&P.linea&&Z&&Z<zmin())todo()}).observe($('#sc'));
 lista();
-fetch('/api/version').then(r=>r.text()).then(v=>$('#ver').textContent='v'+v).catch(()=>{});
+$('#apaga').onclick=async()=>{if(sube)return falla('Espera a que terminen de subir las imágenes.');if(!confirm('¿Cerrar el editor? Tus proyectos quedan guardados.'))return;
+ try{if(viva)pausa();await cola;if(P)await guarda({});let r=await api('/api/cerrar',{json:{}});if(r.trabajando){if(!confirm(`Hay un trabajo en marcha (${r.trabajando}). Si cierras, se pierde y habrá que repetirlo. ¿Cerrar de todos modos?`))return;await api('/api/cerrar',{json:{forzar:true}})}}catch{return}
+ for(const a of document.querySelectorAll('audio,video')){a.pause();a.removeAttribute('src')}P=null;
+ document.body.innerHTML='<div style="margin:auto;text-align:center;padding:24px"><h1 style="font:34px/1.1 Sub,sans-serif;margin:0 0 10px">EDITOR CERRADO</h1><p style="color:var(--g);margin:0">Todo quedó guardado y detenido. Ya puedes cerrar esta pestaña.</p><p style="color:var(--g);margin:6px 0 0">Para volver a usarlo, abre el acceso directo del escritorio.</p></div>';for(let k=setTimeout(()=>{},0);k>0;k--){clearTimeout(k);clearInterval(k)}setTimeout(()=>window.close(),600)};
+fetch('/api/version').then(r=>r.text()).then(v=>$('#vsn').textContent='v'+v).catch(()=>{});
 </script></body></html>

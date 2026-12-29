@@ -1,10 +1,10 @@
 """Editor de TikToks: servidor local. Ejecuta `python app.py` y abre http://127.0.0.1:5050"""
-import bisect, copy, difflib, json, os, re, shutil, sys, threading, time, traceback, unicodedata, uuid, webbrowser
+import socket, bisect, copy, difflib, json, os, re, shutil, sys, threading, time, traceback, unicodedata, uuid, webbrowser
 import cv2
 import numpy as np
 from scipy.io import wavfile
 from flask import Flask, jsonify, request, send_file, send_from_directory, abort, Response
-from motor import guion, linea, sonidos, vision, voz
+from motor import guion, linea, sonidos, util, vision, voz
 from motor.render import Motor, codec, parte_sub
 from motor.util import (SR, corre, ruta, es_video, guarda_jpg, info_video, lee_audio, lee_imagen, IMG_EXT, VIDEO_EXT)
 
@@ -638,6 +638,30 @@ def armar(i):
     return trabajo(i, 'Armando la edición', fn)
 
 
+@app.post('/api/cerrar')
+def cerrar():
+    """Detiene trabajos, FFmpeg, Whisper y los modelos, y apaga el servidor."""
+    if request.headers.get('Origin') not in (None, request.host_url.rstrip('/')):
+        abort(403)
+    if not request.is_json:
+        abort(400)
+    vivos = [t['nombre'] for t in TRAB.values() if t.get('activo')]
+    if vivos and not request.json.get('forzar'):
+        return jsonify(trabajando=vivos[0])
+
+    def fin():
+        time.sleep(.5)                                            # deja salir la respuesta
+        for t in TRAB.values():
+            t['cancela'] = True
+        util.detiene()
+        LOCK.acquire(timeout=3)                                   # no corta un proyecto a medio guardar
+        MLOCK.acquire(timeout=1)
+        print('  Editor cerrado.', flush=True)
+        os._exit(0)                                               # libera también la memoria de la tarjeta de video
+    threading.Thread(target=fin, daemon=True).start()
+    return jsonify(listo=True)
+
+
 @app.get('/api/version')
 def version():
     with open(ruta('version.txt'), encoding='utf8') as f:
@@ -981,6 +1005,13 @@ if __name__ == '__main__':
     os.makedirs(PROY, exist_ok=True)
     sonidos.genera()
     puerto = int(os.environ.get('PUERTO', 5050))
+    with socket.socket() as q:                                    # ya estaba abierto: solo muestra la página
+        q.settimeout(.5)
+        if q.connect_ex(('127.0.0.1', puerto)) == 0:
+            print('  El editor ya estaba abierto.')
+            if '--sin-navegador' not in sys.argv:
+                webbrowser.open(f'http://127.0.0.1:{puerto}')
+            sys.exit(0)
     if '--sin-navegador' not in sys.argv:
         threading.Timer(1.2, lambda: webbrowser.open(f'http://127.0.0.1:{puerto}')).start()
     print(f'\n  Editor de TikToks listo en http://127.0.0.1:{puerto}\n  Cierra esta ventana para apagarlo.\n')

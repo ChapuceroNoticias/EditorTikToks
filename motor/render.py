@@ -2,7 +2,7 @@
 import functools, itertools, math, os, subprocess, threading
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from .util import (ruta, ffmpeg, corre, lee_imagen, lee_audio, info_video, es_video, SR)
+from .util import (ruta, ffmpeg, corre, Proceso, lee_imagen, lee_audio, info_video, es_video, SR)
 from .vision import Recortador
 from . import linea, sonidos
 
@@ -1061,7 +1061,7 @@ class Motor:
             lufs = -20
         g = min(16, max(-12, -15 - lufs)) if lufs > -60 else 0
         n = max(1, int(round((t1 - t0) * fps)))
-        p = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s',
+        p = Proceso([ffmpeg(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s',
                               f'{self.w}x{self.h}', '-r', str(fps), '-i', '-', '-i', tmp,
                               '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
                               '-af', f'volume={g:.1f}dB,alimiter=limit=0.84:level=0'] + codec(self.S) +
