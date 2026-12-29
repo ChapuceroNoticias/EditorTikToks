@@ -9,7 +9,7 @@ REPO = 'ChapuceroNoticias/EditorTikToks'
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAW = os.environ.get('EDITOR_RAW') or f'https://raw.githubusercontent.com/{REPO}/main'
 ZIP = os.environ.get('EDITOR_ZIP') or f'https://github.com/{REPO}/archive/refs/heads/main.zip'
-PROPIO = {'proyectos', 'entorno', 'anterior', 'ajustes.json', 'python.txt', 'dlls.txt', 'reporte.txt', '.git'}
+PROPIO = {'proyectos', 'entorno', 'anterior', 'ajustes.json', 'acceso.txt', 'python.txt', 'dlls.txt', 'reporte.txt', '.git'}
 
 
 def num(v):

@@ -1,6 +1,10 @@
 @echo off
+chcp 65001 >nul
+set PYTHONUTF8=1
 cd /d "%~dp0"
-set "CARPETA=%CD%"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $c=$env:CARPETA; $e=[Environment]::GetFolderPath('Desktop'); $l=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $e 'Editor de TikToks.lnk')); $l.TargetPath=(Join-Path $c 'iniciar.bat'); $l.WorkingDirectory=$c; $l.IconLocation=(Join-Path $c 'icono.ico')+',0'; $l.WindowStyle=7; $l.Save()"
-if errorlevel 1 (echo No se pudo crear el acceso directo.) else (echo Listo: Editor de TikToks esta en tu escritorio.)
+set "PY="
+if exist python.txt set /p PY=<python.txt
+if exist entorno\Scripts\python.exe set "PY=entorno\Scripts\python.exe"
+if not defined PY (echo Primero ejecuta revisar.bat & pause & exit /b 1)
+"%PY%" acceso.py
 pause
