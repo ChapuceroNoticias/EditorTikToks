@@ -1,0 +1,8 @@
+flask>=3.0
+numpy
+scipy
+pillow
+opencv-python>=4.10
+onnxruntime
+faster-whisper>=1.1
+imageio-ffmpeg

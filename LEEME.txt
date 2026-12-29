@@ -1,0 +1,89 @@
+EDITOR DE TIKTOKS
+
+INSTALAR (una sola vez, Windows)
+1. Descomprime esta carpeta en una ruta corta y sin acentos, por ejemplo C:\EditorTikToks
+2. Doble clic en revisar.bat. Busca Python, librerías, FFmpeg y modelos que ya tengas.
+   Solo lee. Deja el resultado en reporte.txt
+3. Solo si el reporte lo pide, doble clic en instalar.bat. Crea un entorno aparte.
+4. Doble clic en iniciar.bat. Se abre http://127.0.0.1:5050
+
+Nada de tus videos sale de tu PC.
+
+USO
+1. Material: sube el video base, las imágenes y pega el guion (o usa "Transcribir el video").
+2. Pon el cursor donde debe entrar cada imagen y haz clic en ella.
+3. Armar edición.
+4. Revisión: reproduce y corrige en la línea de tiempo, sin exportar.
+5. Exportar final (1080x1920, 60 cuadros por segundo).
+Si vuelves a armar, se conservan las correcciones de cada imagen.
+
+LÍNEA DE TIEMPO
+Escenas      clic para ver sus controles; arrastra la orilla izquierda para mover la entrada.
+Nacho        arrastra las orillas de un tramo para recortar o recuperar audio.
+             La etiqueta entre dos tramos dice cuánto se quitó (en rojo si fue más de 0.6 s).
+             Clic en ella para escuchar lo quitado o recuperarlo.
+Subtítulos   arrastra para moverlos y sus orillas para alargarlos; clic para corregir el
+             texto, partirlos o unirlos.
+             Puedes escribir textos largos: Enter baja al siguiente renglón.
+             Se acomodan solos para no tapar caras ni letreros. Para moverlos, arrástralos
+             sobre el video o usa "Lugar del subtítulo"; el cambio vale para esa escena.
+Teclas       Espacio reproducir, S cortar, Supr borrar, Ctrl+Z deshacer, Ctrl+Y rehacer,
+             flechas mover 0.1 s (con Mayús, 1 s), Ctrl+rueda zoom.
+Los cambios de imágenes y texto se escriben también en el guion.
+
+MARCAS DEL GUION
+TITULO: línea uno / línea dos / línea tres
+[imagen]                      pantalla completa hasta la siguiente marca
+[nacho]                       vuelve a Nacho   ([nacho | cerca]  [nacho | medio])
+[imagen | abajo]              Nacho arriba, imagen abajo
+[imagen | arriba]             imagen arriba, Nacho abajo
+[imagen | circulo]            Nacho en círculo sobre la imagen
+[imagen | recorte]            Nacho sin fondo sobre la imagen
+[clip | inserto]              el clip suena con su audio y Nacho espera
+[clip | habla]                igual, pero con subtítulos de quien habla
+[clip | ambiente]             video de fondo con su sonido bajito
+[clip | entero]               se ve completo, con fondo borroso (también en imágenes)
+Movimiento:  acercar, alejar, paneo, golpe, pulso, izquierda, derecha, subir, bajar,
+             inclinar, temblor, fija.  Para Nacho en pantalla dividida: nacho:acercar
+Velocidad:   velocidad:lenta  velocidad:normal  velocidad:rapida  velocidad:muy rapida
+Marca:       marcar (círculo rojo), tachar (tache), recuadro, flecha, foco, impacto,
+             palomita, pregunta, alerta
+Transición:  corte, barrido, regreso, empuje, subida, giro, zoom, partido, fundido,
+             destello, iris, cortina, persianas, espiral, glitch
+Sonido:      sonido:golpe   sonido:ninguno
+Se combinan con | :  [juez | circulo | marcar | barrido]
+Las líneas que empiezan con # se ignoran.
+
+VIDEOS
+Al elegir un video se abre el recortador: marca Desde aquí y Hasta aquí, elige para qué lo
+usas y dale nombre. De un mismo video puedes sacar varios pedazos. El original no cambia.
+Para recortar leyendo: Transcribir este pedazo, clic en una palabra y luego Desde aquí o
+Hasta aquí.
+
+PERSONALIZAR
+Título:      usa Aku & Kamu con el estilo de Titulares_Tiktok.psd. También puedes subir
+             un PNG hecho en Photoshop.
+Subtítulos:  reemplaza fuentes\subtitulos.ttf
+Sonidos:     pon tus WAV o MP3 en "sonidos". Para cambiar los automáticos usa los mismos
+             nombres: barrido, giro, pop, golpe, trazo.
+
+LICENCIAS DE LOS MODELOS
+YuNet: MIT. PP-OCR (letreros): Apache 2.0. U2Net-p: Apache 2.0. RobustVideoMatting (Nacho recortado): GPL-3.0; revísala si
+algún día vendes o distribuyes el programa. Fuentes Bebas Neue y Anton: OFL.
+
+SI LOS SUBTITULOS NO COINCIDEN CON LA VOZ
+En Material usa "Volver a escuchar el video y armar". Si Nacho repite frases, deja activado "Quitar tomas repetidas".
+Revisa los avisos: dicen que frases del guion no se escucharon y que tomas se quitaron.
+
+IMAGENES MUY RAPIDAS
+Pon varias marcas seguidas: [Rusia] [China] [Sur global] Rusia, China y el Sur Global.
+Cada una entra cuando se dice su nombre (segun el nombre del archivo); si no aparece, se reparten el tiempo.
+En Revision puedes arrastrar las dos orillas de una escena o escribir cuanto dura (minimo 0.1 s).
+
+PANEO A MANO
+En Revision elige la escena y pulsa "Recorrido a mano". Arrastra el cuadro verde (Inicio) y el rojo (Fin).
+El cuadrito de la esquina acerca o aleja cada cuadro. "De orilla a orilla" recorre toda la imagen.
+
+ACTUALIZACIONES
+iniciar.bat revisa GitHub y se actualiza solo. No toca tus proyectos.
+publicar.bat sube los cambios de esta PC para que las demas los reciban.

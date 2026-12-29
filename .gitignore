@@ -1,0 +1,9 @@
+proyectos/
+entorno/
+anterior/
+ajustes.json
+python.txt
+dlls.txt
+reporte.txt
+__pycache__/
+*.pyc
