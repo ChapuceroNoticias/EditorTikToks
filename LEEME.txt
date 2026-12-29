@@ -93,3 +93,6 @@ acceso_directo.bat pone el icono en el escritorio. Si mueves la carpeta, vuelve 
 
 CERRAR
 El boton "Cerrar editor" (arriba a la derecha) detiene todo y libera la tarjeta de video.
+
+GUION
+Pega el guion corrido: el editor lo separa en lineas y detecta el titulo. "Acomodar guion" hace lo mismo con uno ya escrito.

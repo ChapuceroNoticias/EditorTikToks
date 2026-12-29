@@ -109,8 +109,8 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--g)}code{background:va
 <div class="fila"><label class="zona" style="padding:8px 14px"><input type="file" id="ft" accept="image/png"><span id="tt">Elegir PNG de Photoshop</span></label><button id="qt" class="txt" hidden>Quitar</button></div>
 <p class="ay">Opcional. Sin PNG se usa el texto de <code>TITULO:</code></p>
 </section><section>
-<div class="fila"><h2 style="margin:0;flex:1">Guion con marcas</h2><button id="tra">Transcribir el video</button></div>
-<p class="ay">Pon el cursor donde debe entrar la imagen y haz clic en ella. Se queda hasta la siguiente marca. Para nombres rápidos puedes poner varias seguidas: [Rusia] [China] [Sur global] Rusia, China y el Sur Global.</p>
+<div class="fila"><h2 style="margin:0;flex:1">Guion con marcas</h2><button id="aco" title="Separa el guion en líneas. No cambia palabras ni marcas; Ctrl+Z lo regresa">Acomodar guion</button><button id="tra">Transcribir el video</button></div>
+<p class="ay">Pega el guion tal como te llega: se acomoda en líneas y tú las unes o separas como en cualquier texto. Pon el cursor donde debe entrar la imagen y haz clic en ella. Se queda hasta la siguiente marca. Para nombres rápidos puedes poner varias seguidas: [Rusia] [China] [Sur global] Rusia, China y el Sur Global.</p>
 <textarea id="gui" spellcheck="false" aria-label="Guion" placeholder="TITULO: ¡Corren a juez / que amparó / a Samuel!&#10;¡Corren a juez que amparó a Samuel! [samuel] Samuel comerá pavo en Navidad, [nacho] pero sin amparo, [juez | abajo] porque hoy corrieron al juez…"></textarea>
 <div class="fila" style="margin-top:10px"><button data-i="[nacho] ">Nacho</button><button data-o="abajo">Dividida, imagen abajo</button><button data-o="arriba">Dividida, imagen arriba</button><button data-o="circulo">Nacho en círculo</button><button data-o="recorte">Nacho recortado</button><button data-o="paneo">Paneo</button><button data-o="marcar">Círculo rojo</button><button data-o="tachar">Tache</button><button data-o="habla">Habla la persona</button><button data-o="ambiente">Video de ambiente</button><button data-o="inserto">Clip con audio</button><button data-o="entero">Ver completo</button></div>
 <details><summary>Todas las opciones de las marcas</summary><p class="ay">
@@ -168,6 +168,31 @@ $('#gui').oninput=()=>{clearTimeout(tg);const id=P.id;tg=setTimeout(()=>P.id==id
 for(const k of['silencios','repetidas','bucle','subtitulos'])$('#'+k).onchange=e=>{if(k!='subtitulos'&&!rehace()){e.target.checked=!e.target.checked;return}guarda({[k]:e.target.checked})};
 const rehace=()=>!P.seg_manual||confirm('Ya ajustaste cortes a mano. Al volver a armar se harán de nuevo con esta opción. ¿Continuar?');
 $('#vol_sonidos').onchange=e=>guarda({vol_sonidos:+e.target.value});
+// acomoda el guion en renglones: no cambia palabras, solo decide dónde va cada salto
+const SUELTAS=new Set('solo hay tiene a al ante bajo cabe con contra de del desde durante el en entre hacia hasta la las lo los mi mis tu tus su sus un una unos unas y e o u ni que se le les me te nos no ya muy más mas tan como cómo para por porque pero si sí sin so sobre tras cada este esta estos estas ese esa esos esas aquel aquella cual cuyo cuya es era fue son ha han había he ser cuando donde aunque mientras según dos tres cuatro cinco seis siete ocho nueve diez mil doble gran otro otra otros otras nuevo nueva todo toda todos todas'.split(' ')),
+ABREN=new Set('porque pero que mientras cuando donde aunque para sino después despues ya según y como hasta pues entonces quien quienes ante desde por con sin en tras'.split(' ')),FUERTES=new Set('porque pero mientras cuando donde aunque sino después despues pues entonces quien quienes'.split(' '));
+function renglones(t){const W=(t.match(/(?:\[[^\]\n]*\]\s*)*[^\s\[]+(?:\[[^\]\n]*\](?=\S)[^\s\[]*)*|\[[^\]\n]*\]/g)||[]),n=W.length,lim=w=>w.replace(/\[[^\]]*\]\s*/g,''),M=W.map(lim),may=w=>/^[«"“(¿¡]*[A-ZÁÉÍÓÚÑ]/.test(w),b=w=>w.toLowerCase().replace(/[^a-záéíóúüñ0-9]/g,'');
+ if(n<11)return[W.join(' ')];
+ const corte=i=>{const a=M[i-1],s=M[i],x=b(a),y=b(s);let c;if(/[.!?…]["”»)]*$/.test(a)&&(may(s)||/[!?…]/.test(a)||x.length>3))c=-14;else if(/[;:]["”»)]*$/.test(a))c=-10;else if(/,["”»)]*$/.test(a))c=-6;
+  else{c=9;if(SUELTAS.has(x))c+=x=='que'||x=='y'||x.length<5?22:14;if(may(a)&&may(s))c+=26;if(FUERTES.has(y))c-=11;else if(ABREN.has(y))c-=7;if(y=='de'||y=='del')c+=9;if(y=='que'&&FUERTES.has(x))c+=12;if((y=='de'||y=='del')&&may(a))c+=10;if(/^\d/.test(a))c+=12}
+  if(/^\[/.test(W[i]))c-=30;return c};
+ const C=Array(n+1).fill(1e9),D=Array(n+1).fill(0);C[0]=0;
+ for(let j=1;j<=n;j++)for(let i=Math.max(0,j-16);i<j;i++){const k=j-i,l=M.slice(i,j).join(' ').length,v=C[i]+(j<n?corte(j):0)+(k<8?.9*(8-k)**2/2:.55*(k-8)**2)+(k<3?16:0)+(l>66?(l-66)*.9:0);if(v<C[j]){C[j]=v;D[j]=i}}
+ const L=[];for(let j=n;j>0;j=D[j])L.unshift(W.slice(D[j],j).join(' '));return L}
+function acomoda(t){const E=t.replace(/\r/g,'').split('\n').map(x=>x.replace(/[ \t\u00a0]+/g,' ').trim()),k=E.findIndex(x=>x),S=[];if(k<0)return t;
+ const cue=x=>x.replace(/\[[^\]]*\]/g,'').split(' ').filter(Boolean).length,T=E[k],le=T.replace(/[^a-záéíóúüñA-ZÁÉÍÓÚÜÑ]/g,'');let i=k;
+ if(/^t[ií]tulo\s*:/i.test(T)){S.push(T);i++}
+ else if(!/\[/.test(T)&&E.slice(k+1).some(x=>x)&&cue(T)<=18&&le&&le.replace(/[^A-ZÁÉÍÓÚÜÑ]/g,'').length>=.85*le.length){S.push('TITULO: '+(/!$/.test(T)&&!/¡/.test(T)?'¡':'')+T);i++}
+ if(i>k)S.push('');
+ for(;i<E.length;i++){const x=E[i];if(!x){if(S.length&&S[S.length-1])S.push('');continue}
+  const largo=cue(x)>20;if(largo&&S.length&&S[S.length-1])S.push('');S.push(...renglones(x));if(largo)S.push('')}
+ while(S.length&&!S[S.length-1])S.pop();return S.join('\n')}
+
+// se inserta como si se escribiera, para que Ctrl+Z funcione
+function escribeGui(t){const g=$('#gui');g.focus();if(!document.execCommand('insertText',false,t)){g.setRangeText(t,g.selectionStart,g.selectionEnd,'end');g.oninput()}}
+$('#gui').addEventListener('paste',x=>{const g=$('#gui'),t=x.clipboardData.getData('text/plain'),fuera=g.value.slice(0,g.selectionStart)+g.value.slice(g.selectionEnd);
+ if(fuera.trim()||!t.split('\n').some(l=>l.trim().split(/\s+/).length>20))return;x.preventDefault();g.select();escribeGui(acomoda(t));g.setSelectionRange(0,0);g.scrollTop=0});
+$('#aco').onclick=()=>{const g=$('#gui'),t=acomoda(g.value);if(!g.value.trim())return falla('Primero pega el guion.');if(t==g.value.trim())return falla('El guion ya está acomodado en líneas.');g.select();escribeGui(t);g.setSelectionRange(0,0);g.scrollTop=0};
 function mete(t){const g=$('#gui'),a=g.selectionStart;g.setRangeText(t,a,g.selectionEnd,'end');g.focus();g.oninput()}
 $('#med').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tij)return recorta(b.dataset.tij,{lugar:'mat'});if(b.dataset.x){P=await api(U('medios/'+b.dataset.x),{method:'DELETE'});material()}else{const m=P.medios[b.dataset.m];if(m.video&&!m.origen)return recorta(b.dataset.m,{lugar:'mat'});mete(`[${corto(m.nombre)}] `)}};
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>mete(b.dataset.i));
