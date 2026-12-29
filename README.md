@@ -5,7 +5,7 @@ Arma TikToks 9:16 a partir de un video base, imágenes, videos y un guion con ma
 ## Instalar en otra PC
 1. Botón verde **Code** > **Download ZIP** y descomprime en una carpeta fija (por ejemplo `C:\EditorTikToks`).
 2. Abre `revisar.bat`: busca lo que esa PC ya tiene.
-3. Si lo pide, abre `instalar.bat` (necesita Python 3.12 de python.org).
+3. Si lo pide, abre `instalar.bat` (si falta un Python compatible, instala Python 3.12 sin tocar el que ya tengas).
 4. Abre `iniciar.bat`.
 5. Opcional: `acceso_directo.bat` crea el icono en el escritorio.
 
